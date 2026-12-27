@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14162b">
+<title>Coruja Preguiçosa: IA de código no seu celular</title>
+<meta name="description" content="Assistente de programação que roda dentro do navegador, sem API e sem cobrança por token.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5/index.css">
+<style>
+:root{--noite:oklch(.21 .045 278);--poco:oklch(.165 .035 278);--linha:oklch(.34 .05 278);--tinta:oklch(.95 .012 90);--suave:oklch(.76 .025 278);--lua:oklch(.84 .14 82);
+--display:'Bricolage Grotesque Variable',system-ui,sans-serif;--texto:'Instrument Sans Variable',system-ui,sans-serif;--margem:clamp(1.25rem,5vw,4rem)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--noite);color:var(--tinta);font:1rem/1.6 var(--texto);overflow-x:clip}
+section,header,footer{padding-inline:var(--margem)}
+.miolo{max-width:64rem;margin:0 auto}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(3rem,1rem + 10vw,7.5rem);line-height:.98;font-weight:800}
+h1 span{display:block;color:var(--lua)}
+h2{font-size:clamp(1.8rem,1.3rem + 2vw,2.8rem);line-height:1.05;margin-bottom:1rem}
+p{max-width:56ch;text-wrap:pretty}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--lua);outline-offset:3px}
+header{min-height:100svh;display:flex;align-items:center;padding-block:1.5rem}
+.heroi{display:grid;gap:1.25rem;width:100%}
+.heroi p{font-size:1.125rem;color:var(--suave)}
+.coruja{width:min(52vw,17rem);height:auto;justify-self:end;margin-bottom:-1rem}
+@media(min-width:52rem){.heroi{grid-template-columns:7fr 5fr;align-items:center}.coruja{grid-column:2;grid-row:1/span 3;width:100%;margin:0}.heroi>:not(.coruja){grid-column:1}}
+.coruja .corpo{transform-origin:100px 190px;animation:respira 4.5s ease-in-out infinite}
+.coruja .aberto{display:none}.acordada .aberto{display:block}.acordada .fechado,.acordada .z{display:none}
+.coruja .z{animation:sobe 3.6s ease-in infinite;opacity:0;font:700 20px var(--display);fill:var(--lua)}
+.coruja .z+.z{animation-delay:1.8s}
+.pensando .iris{animation:olha 1.6s ease-in-out infinite}
+@keyframes respira{50%{transform:scale(1.02,.975)}}
+@keyframes sobe{15%{opacity:1}100%{opacity:0;transform:translate(14px,-34px)}}
+@keyframes olha{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+button,.botao,textarea,select{font:inherit;color:inherit;border-radius:12px;border:1px solid var(--linha);background:transparent;padding:.7rem 1rem}
+button,.botao{cursor:pointer;min-height:44px;text-decoration:none;display:inline-block}
+button:disabled{opacity:.4;cursor:default}
+.forte{background:var(--lua);border-color:var(--lua);color:var(--poco);font-weight:700}
+#conversar{background:var(--poco);padding-block:4rem}
+.painel{display:grid;gap:1rem}
+.acordar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+select{background:var(--noite);max-width:100%}
+progress{width:100%;height:8px;accent-color:var(--lua)}
+#estado{color:var(--suave);font-size:.95rem;overflow-wrap:anywhere}
+#estado.erro{color:oklch(.75 .15 25)}
+#chat{display:flex;flex-direction:column;gap:1rem;max-height:65svh;overflow-y:auto}
+#chat:empty{display:none}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:var(--noite);padding:.7rem 1rem;border-radius:16px 16px 4px 16px;max-width:88%}
+pre{background:oklch(.12 .025 278);border:1px solid var(--linha);border-radius:12px;margin:.5rem 0;white-space:pre}
+pre div{display:flex;justify-content:space-between;align-items:center;padding:0 .4rem 0 .8rem;border-bottom:1px solid var(--linha);font-size:.8rem;color:var(--suave)}
+pre div button{border:0;font-size:.8rem}
+code{display:block;padding:.8rem;overflow-x:auto;font:.85rem/1.55 ui-monospace,monospace}
+textarea{width:100%;min-height:6rem;resize:vertical;background:var(--noite);font-size:16px}
+.acoes{display:flex;gap:.4rem;flex-wrap:wrap}.acoes button{padding-inline:.75rem}.acoes .forte{margin-left:auto}
+#sobre{padding-block:4.5rem}
+.duas{display:grid;gap:3rem}@media(min-width:48rem){.duas{grid-template-columns:1fr 1fr}}
+ul{list-style:none}li{padding:.8rem 0;border-top:1px solid var(--linha)}
+footer{padding-block:2rem;color:var(--suave);font-size:.9rem;border-top:1px solid var(--linha)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="miolo heroi">
+  <svg class="coruja" viewBox="0 0 200 200" role="img" aria-label="Coruja Preguiçosa">
+   <text class="z" x="150" y="48">z</text><text class="z" x="162" y="40">z</text>
+   <g class="corpo">
+    <path d="M38 30l32 24q30-12 60 0l32-24q8 40 4 90-4 68-66 70-62-2-66-70-4-50 4-90z" fill="oklch(.5 .075 55)"/>
+    <path d="M62 132q38-24 76 0-2 46-38 50-36-4-38-50z" fill="oklch(.8 .05 75)"/>
+    <path d="M36 108q22 30 18 66-24-20-18-66zM164 108q-22 30-18 66 24-20 18-66z" fill="oklch(.4 .065 55)"/>
+    <circle cx="72" cy="90" r="27" fill="oklch(.94 .025 85)"/><circle cx="128" cy="90" r="27" fill="oklch(.94 .025 85)"/>
+    <g class="fechado" fill="none" stroke="oklch(.28 .04 55)" stroke-width="5" stroke-linecap="round"><path d="M57 92q15 12 30 0M113 92q15 12 30 0"/></g>
+    <g class="aberto"><g class="iris" fill="oklch(.2 .04 55)"><circle cx="72" cy="92" r="11"/><circle cx="128" cy="92" r="11"/></g>
+     <path d="M45 82q27-12 54 0M101 82q27-12 54 0" stroke="oklch(.4 .065 55)" stroke-width="10" fill="none"/></g>
+    <path d="M90 108h20l-10 18z" fill="var(--lua)"/>
+   </g>
+   <path d="M20 190h160" stroke="var(--linha)" stroke-width="9" stroke-linecap="round"/>
+  </svg>
+  <h1>Coruja <span>Preguiçosa</span></h1>
+  <p>IA de código que mora no seu navegador. Sem API, sem cobrança por token. Ela só precisa acordar.</p>
+  <div><a class="botao forte" href="#conversar">Acordar a coruja</a></div>
+ </div>
+</header>
+<main>
+ <section id="conversar">
+  <div class="miolo painel">
+   <h2>Fale com ela</h2>
+   <p>Na primeira vez, o celular baixa o cérebro dela. Use Wi‑Fi: pode passar de 1 GB.</p>
+   <div class="acordar">
+    <select id="tamanho" aria-label="Tamanho do modelo"><option value="1.5B">Esperta (maior)</option><option value="0.5B">Leve (celular simples)</option></select>
+    <button class="forte" id="acordar">Baixar e acordar</button>
+   </div>
+   <progress id="barra" max="1" value="0" hidden></progress>
+   <p id="estado" role="status">Ela está dormindo.</p>
+   <div id="chat" aria-live="off"></div>
+   <textarea id="entrada" aria-label="Sua pergunta" placeholder="Ex.: faz um botão em HTML que muda de cor"></textarea>
+   <div class="acoes">
+    <button id="revisar" disabled>Revisar</button><button id="parar" disabled>Parar</button><button id="nova">Limpar</button>
+    <button class="forte" id="enviar" disabled>Enviar</button>
+   </div>
+  </div>
+ </section>
+ <section id="sobre">
+  <div class="miolo duas">
+   <div><h2>O que ela faz</h2><ul>
+    <li>Escreve código pequeno e explica.</li>
+    <li>Ajuda a achar a causa de um erro.</li>
+    <li>Revisa a própria resposta quando você pede.</li>
+    <li>Conversa sem cota: a geração acontece no seu aparelho.</li></ul></div>
+   <div><h2>O que ela não faz</h2><ul>
+    <li>Não lembra conversas muito longas: as partes antigas saem da memória.</li>
+    <li>Não executa nem testa o código.</li>
+    <li>Erra mais que as IAs grandes. Confira antes de usar.</li>
+    <li>Não roda em todo celular: precisa de navegador com WebGPU.</li></ul></div>
+  </div>
+ </section>
+</main>
+<footer><div class="miolo">Coruja Preguiçosa usa o modelo aberto Qwen2.5‑Coder (licença Apache 2.0) com a biblioteca WebLLM. A conversa é processada no seu aparelho e salva só neste navegador.</div></footer>
+<script type="module">
+const BIBLIOTECA = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.85/+esm';
+const SISTEMA = 'Você é a Coruja Preguiçosa, assistente de programação. Responda em português do Brasil, curto e direto. Escolha a solução mais simples que funciona. Entregue o código completo em blocos ``` com o nome da linguagem. Não invente funções nem bibliotecas; se não souber, diga. Você não executa código. Termine dizendo como testar.';
+const GUIAS = [
+  [/erro|error|bug|traceback|undefined|null|não funciona/i, 'Depuração: ache a causa na mensagem de erro, corrija a causa e diga como testar.'],
+  [/python|\bpy\b/i, 'Python: use with e encoding utf-8; capture exceções específicas.'],
+  [/javascript|\bjs\b|node|react|fetch/i, 'JavaScript: confira response.ok no fetch; use textContent para texto do usuário.'],
+  [/html|css|site|botão|página/i, 'Web: HTML semântico, meta viewport, funcione em tela de 360px.'],
+  [/sql|banco|tabela/i, 'SQL: sempre parâmetros; confira com SELECT antes de UPDATE ou DELETE.'],
+  [/senha|login|token|chave/i, 'Segurança: segredos fora do código; senha com argon2 ou bcrypt; valide no servidor.']
+];
+const $ = id => document.getElementById(id);
+const coruja = document.querySelector('.coruja');
+let motor = null, gerando = false, hist = [];
+try { const s = JSON.parse(localStorage.getItem('coruja')); if (Array.isArray(s)) hist = s; } catch {}
+const salvar = () => { try { localStorage.setItem('coruja', JSON.stringify(hist.slice(-40))); } catch {} };
+const estado = (t, erro) => { $('estado').textContent = t; $('estado').className = erro ? 'erro' : ''; };
+function botoes() {
+  $('enviar').disabled = !motor || gerando;
+  $('revisar').disabled = !motor || gerando || hist.at(-1)?.role !== 'assistant';
+  $('parar').disabled = !gerando;
+  $('nova').disabled = gerando;
+}
+function el(tag, classe, texto) { const e = document.createElement(tag); e.className = classe || ''; if (texto) e.textContent = texto; return e; }
+// Separa blocos de código. Nada entra como HTML.
+function desenhar(alvo, texto) {
+  alvo.textContent = '';
+  texto.split(/^```/m).forEach((parte, i) => {
+    if (i % 2 === 0) { alvo.append(parte.replace(/^\n/, '')); return; }
+    const quebra = parte.indexOf('\n');
+    const codigo = quebra < 0 ? '' : parte.slice(quebra + 1).replace(/\n$/, '');
+    const bloco = el('pre'), topo = el('div'), copiar = el('button', '', 'Copiar');
+    copiar.onclick = async () => { try { await navigator.clipboard.writeText(codigo); copiar.textContent = 'Copiado'; } catch { copiar.textContent = 'Selecione o texto'; } };
+    topo.append(el('span', '', (quebra < 0 ? parte : parte.slice(0, quebra)).trim() || 'código'), copiar);
+    bloco.append(topo, el('code', '', codigo));
+    alvo.append(bloco);
+  });
+}
+function mostrar() {
+  $('chat').textContent = '';
+  for (const m of hist) { const d = el('div', 'msg ' + m.role); desenhar(d, m.content); $('chat').append(d); }
+  $('chat').scrollTop = $('chat').scrollHeight;
+  botoes();
+}
+// A memória do modelo é curta (cerca de 4 mil tokens): manda só o fim da conversa.
+function montar(extra) {
+  const todas = extra ? [...hist, { role: 'user', content: extra }] : hist;
+  const fixas = extra ? 2 : 1;
+  let usado = 0, inicio = todas.length;
+  while (inicio > 0 && (todas.length - inicio < fixas || usado + todas[inicio - 1].content.length <= 6000)) usado += todas[--inicio].content.length;
+  if (usado > 7500) throw new Error('Texto grande demais para ela. Envie um trecho menor.');
+  while (inicio < todas.length - 1 && todas[inicio].role !== 'user') inicio++;
+  const ultima = hist.filter(m => m.role === 'user').at(-1)?.content || '';
+  const guias = GUIAS.filter(([r]) => r.test(ultima)).slice(0, 2).map(g => g[1]);
+  return [{ role: 'system', content: [SISTEMA, ...guias].join('\n') }, ...todas.slice(inicio)];
+}
+async function responder(extra) {
+  let mensagens;
+  try { mensagens = montar(extra); }
+  catch (e) { if (!extra) { $('entrada').value = hist.pop().content; salvar(); mostrar(); } estado(e.message, true); return; }
+  gerando = true; mostrar(); coruja.classList.add('pensando'); estado('Pensando…');
+  const alvo = el('div', 'msg assistant'); $('chat').append(alvo);
+  let texto = '', fim = '';
+  try {
+    const fluxo = await motor.chat.completions.create({ messages: mensagens, stream: true, temperature: 0.2, max_tokens: 1000 });
+    for await (const p of fluxo) {
+      texto += p.choices[0]?.delta?.content || '';
+      fim = p.choices[0]?.finish_reason || fim;
+      const c = $('chat'), noFim = c.scrollHeight - c.scrollTop - c.clientHeight < 60;
+      desenhar(alvo, texto);
+      if (noFim) c.scrollTop = c.scrollHeight;
+    }
+    estado(fim === 'length' ? 'A resposta foi cortada. Peça "continue".' : 'Pronto.');
+  } catch (e) {
+    estado('Ela travou: ' + e.message + '. Se repetir, recarregue a página e escolha a versão leve.', true);
+  }
+  gerando = false; coruja.classList.remove('pensando');
+  if (texto) hist.push({ role: 'assistant', content: texto });
+  else if (!extra) $('entrada').value = hist.pop().content;
+  salvar(); mostrar();
+}
+$('enviar').onclick = () => {
+  const t = $('entrada').value.trim();
+  if (!t || !motor || gerando) return;
+  hist.push({ role: 'user', content: t }); $('entrada').value = ''; salvar(); responder();
+};
+$('revisar').onclick = () => responder('Revise sua última resposta. Procure erros de sintaxe, funções que não existem e casos esquecidos. Se houver, mande o código corrigido completo. Se não houver, diga só isso.');
+$('parar').onclick = () => motor?.interruptGenerate();
+$('nova').onclick = () => { if (!hist.length || confirm('Apagar a conversa?')) { hist = []; salvar(); mostrar(); } };
+$('acordar').onclick = async () => {
+  $('acordar').disabled = $('tamanho').disabled = true;
+  try {
+    if (!navigator.gpu) throw new Error('SEMGPU');
+    const placa = await navigator.gpu.requestAdapter();
+    if (!placa) throw new Error('SEMGPU');
+    estado('Preparando…');
+    const webllm = await import(BIBLIOTECA);
+    const base = `Qwen2.5-Coder-${$('tamanho').value}-Instruct-`;
+    const precisoes = placa.features.has('shader-f16') ? ['q4f16_1', 'q4f32_1'] : ['q4f32_1'];
+    const id = precisoes.map(p => base + p + '-MLC').find(i => webllm.prebuiltAppConfig.model_list.some(m => m.model_id === i));
+    if (!id) throw new Error('não há versão deste modelo para este aparelho');
+    $('barra').hidden = false;
+    motor = await webllm.CreateMLCEngine(id, { initProgressCallback: p => {
+      $('barra').value = p.progress;
+      estado(`Acordando… ${Math.round(p.progress * 100)}%. Deixe esta tela aberta.`);
+    } });
+    coruja.classList.add('acordada'); estado('Acordada. Pode perguntar.');
+    $('acordar').textContent = 'Acordada';
+  } catch (e) {
+    estado(e.message === 'SEMGPU'
+      ? 'Este navegador não tem WebGPU. Tente o Chrome atualizado (Android) ou o Safari atualizado (iPhone).'
+      : /fetch/i.test(e.message)
+      ? 'O download foi bloqueado ou a internet caiu. Se você abriu o arquivo dentro de um app, publique o site e abra o link no Chrome ou Safari.'
+      : 'Não consegui acordar: ' + e.message + '. Confira o espaço livre ou escolha a versão leve.', true);
+    $('acordar').disabled = $('tamanho').disabled = false;
+  }
+  $('barra').hidden = true; botoes();
+};
+mostrar();
+</script>
+</body>
+</html>
